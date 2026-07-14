@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Hakem Sayfası</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f4f4f4;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            width: 80%;
+            margin: auto;
+            margin-top: 20px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+        }
+        th {
+            background-color: #007BFF;
+            color: white;
+        }
+        .back-button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        textarea {
+            width: 90%;
+            padding: 10px;
+            margin-top: 10px;
+        }
+        button[type="submit"] {
+            background-color: #007BFF;
+            color: white;
+            padding: 8px 16px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button[type="submit"]:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+<h2>🔍 Hakem Sayfası</h2>
+
+<div class="container">
+    <form method="get" action="{% url 'hakem_sayfasi' %}">
+        <label for="reviewer">Hakem Seçin:</label>
+        <select name="reviewer" id="reviewer" onchange="this.form.submit()">
+            <option value="">-- Seçiniz --</option>
+            {% for reviewer in reviewers %}
+                <option value="{{ reviewer }}" {% if reviewer == selected_reviewer %}selected{% endif %}>{{ reviewer }}</option>
+            {% endfor %}
+        </select>
+    </form>
+
+    {% if selected_reviewer %}
+        {% if reviews %}
+            <table>
+                <tr>
+                    <th>Makale Başlığı</th>
+                    <th>Yazar E-posta</th>
+                    <th>Yükleme Tarihi</th>
+                    <th>İncele</th>
+                    <th>Açıklama</th>
+                </tr>
+                {% for review in reviews %}
+                <tr>
+                    <td>{{ review.article.title }}</td>
+                    <td>{{ review.article.author_email }}</td>
+                    <td>{{ review.article.created_at|date:"d-m-Y H:i" }}</td>
+                    <td>
+                        {% if review.pdf_file_review %}
+                            <a href="{{ review.pdf_file_review.url }}" target="_blank">İncele</a>
+                        {% elif review.article.pdf_file_review %}
+                            <a href="{{ review.article.pdf_file_review.url }}" target="_blank">İncele</a>
+                        {% else %}
+                            <span style="color:gray;">PDF Yok</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <button type="button" onclick="toggleForm('{{ review.id }}')">Açıklama Ekle</button>
+                        <div id="form-{{ review.id }}" style="display:none; margin-top:10px;">
+                            <form method="POST" action="{% url 'yorum_ekle' review.id %}">
+                                {% csrf_token %}
+                                <textarea name="yorum" rows="4" cols="40" placeholder="Yorumunuzu buraya girin..." required></textarea><br>
+                                <button type="submit">Yorumu Ekle</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+                
+            </table>
+        {% else %}
+            <p>Bu hakeme atanmış makale bulunmamaktadır.</p>
+        {% endif %}
+    {% endif %}
+</div>
+
+
+
+
+
+
+
+
+
+
+<a href="/"><button class="back-button">⬅ Ana Sayfaya Dön</button></a>
+
+<script>
+    function toggleForm(reviewId) {
+        var form = document.getElementById("form-" + reviewId);
+        if (form.style.display === "none") {
+            form.style.display = "block";
+        } else {
+            form.style.display = "none";
+        }
+    }
+</script>
+
+</body>
+</html>

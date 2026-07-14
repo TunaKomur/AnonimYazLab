@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Makale İnceleme</title>
+    <style>
+        .green-button {
+        background-color: #28a745;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .green-button:hover {
+        background-color: #218838;
+    }
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f4f4f4;
+            margin: 50px;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0px 0px 10px gray;
+            display: inline-block;
+            width: 50%;
+            margin-top: 20px;
+        }
+        h1 {
+            color: #333;
+        }
+        .info {
+            text-align: left;
+            padding: 10px;
+        }
+        .back-button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .back-button:hover {
+            background-color: #0056b3;
+        }
+        .anon-form {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            text-align: left;
+        }
+        .anon-form label {
+            display: block;
+            margin: 10px 0;
+            cursor: pointer;
+        }
+        .anon-form input[type="checkbox"] {
+            margin-right: 10px;
+        }
+        .anon-button {
+            background-color: #dc3545;
+            color: white;
+        }
+        .anon-button:hover {
+            background-color: #c82333;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>{{ article.title }}</h1>
+
+    <div class="container">
+        <h2>PDF Dosyası: 
+            <a href="{{ article.pdf_file.url }}" target="_blank">Görüntüle</a>
+            {% if article.pdf_file_review %}
+                | <a href="{{ article.pdf_file_review.url }}" target="_blank">Sansürlü Versiyonu Görüntüle</a>
+            {% endif %}
+        </h2>
+
+        <div class="info">
+            <h3>📌 Yazar Bilgileri</h3>
+            <h3>✍ <strong>Yazar Ad-Soyad:</strong> {{ author_names }}</h3>
+            <h3>📧 <strong>İletişim Bilgileri:</strong> {{ email_bilgisi }}</h3>
+            <h3>🏢 <strong>Kurum Bilgisi:</strong> {{ kurum_bilgisi }}</h3>
+            <h3>📚 <strong>İlgi Alanı:</strong> {{ ilgi_alani }}</h3>
+        </div>
+
+        <!-- Anonimleştirme Formu -->
+        <div class="anon-form">
+            <form method="POST" action="{% url 'anonimlestir_pdf' article.id %}">
+                {% csrf_token %}
+                
+                <div class="selection-area">
+                    <!-- CHECKBOXLAR DEFAULT OLARAK SEÇİLİ OLMASIN -->
+                    <label>
+                        <input type="checkbox" name="bilgiler" value="author"> <!-- checked kaldırıldı -->
+                        ✍ YAZARLAR: <span class="data">{{ author_names }}</span>
+                    </label>
+                    
+                    <label>
+                        <input type="checkbox" name="bilgiler" value="email"> <!-- checked kaldırıldı -->
+                        📧 EMAİLLER: <span class="data">{{ email_bilgisi }}</span>
+                    </label>
+                    
+                    <label>
+                        <input type="checkbox" name="bilgiler" value="institution">
+                        🏢 KURUMLAR: <span class="data">{{ kurum_bilgisi }}</span>
+                    </label>
+                </div>
+                
+                <button type="submit" class="green-button">
+                    Seçilenleri Sansürle
+                </button>
+                
+            </form>
+        </div>
+
+        <button class="back-button" onclick="window.location.href='/editor/'">Geri Dön</button>
+    </div>
+
+</body>
+</html>

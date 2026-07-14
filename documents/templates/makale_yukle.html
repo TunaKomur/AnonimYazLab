@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Makale Yükle</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 100px;
+            background-color: #f4f4f4;
+        }
+        .header {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+        .header a {
+            text-decoration: none;
+            padding: 10px 15px;
+            margin: 5px;
+            color: white;
+            background-color: #007BFF;
+            border-radius: 5px;
+        }
+        .header a:hover {
+            background-color: #0056b3;
+        }
+        h1 {
+            color: #333;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0px 0px 10px gray;
+            display: inline-block;
+        }
+        input, button {
+            display: block;
+            width: 80%;
+            padding: 10px;
+            margin: 10px auto;
+            font-size: 16px;
+        }
+        button {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        .error {
+            color: red;
+            font-size: 14px;
+        }
+        .success {
+            color: green;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="/editor/">Editör Sayfası</a>
+        <a href="/hakem/">Hakem Sayfası</a>
+    </div>
+
+    <div class="container">
+        <h1>Makale Yükle</h1>
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+        {% if success %}
+            <p class="success">{{ success }}</p>
+        {% endif %}
+
+        <form id="uploadForm" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="email" name="email" id="email" placeholder="E-posta (Gmail zorunlu)" required>
+            <p id="emailError" class="error"></p>
+
+            <input type="file" name="pdf" id="pdf" accept=".pdf" required>
+            <p id="fileError" class="error"></p>
+
+            <button type="submit">Yükle</button>
+        </form>
+    </div>
+
+
+
+    <div class="bottom-center">
+        <a href="/" class="home-button">⬅ Ana Sayfaya Dön</a>
+    </div>
+    
+    <style>
+    .bottom-center {
+        position: fixed;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 999;
+    }
+    .home-button {
+        padding: 10px 20px;
+        background-color: #28a745;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        font-size: 14px;
+    }
+    .home-button:hover {
+        background-color: #218838;
+    }
+    </style>
+    
+
+<style>
+    .home-button {
+        display: inline-block;
+        margin-top: 20px;
+        padding: 10px 20px;
+        background-color: #28a745;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        font-size: 14px;
+    }
+    .home-button:hover {
+        background-color: #218838;
+    }
+</style>
+
+
+
+
+    <script>
+        document.getElementById("uploadForm").addEventListener("submit", function(event) {
+            let email = document.getElementById("email").value;
+            let emailError = document.getElementById("emailError");
+            let fileInput = document.getElementById("pdf");
+            let fileError = document.getElementById("fileError");
+
+            emailError.textContent = "";
+            fileError.textContent = "";
+
+            // E-posta kontrolü (Gmail olup olmadığını kontrol et)
+            let emailPattern = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
+            if (!emailPattern.test(email)) {
+                emailError.textContent = "Lütfen geçerli bir Gmail adresi girin!";
+                event.preventDefault(); // Formun gönderilmesini engelle
+            }
+
+            // Dosya kontrolü (sadece .pdf kabul edilecek)
+            if (fileInput.files.length > 0) {
+                let fileName = fileInput.files[0].name;
+                if (!fileName.endsWith(".pdf")) {
+                    fileError.textContent = "Lütfen yalnızca .pdf formatında dosya yükleyin!";
+                    event.preventDefault();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

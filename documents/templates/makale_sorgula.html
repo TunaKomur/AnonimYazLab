@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Makale Durumu Sorgula</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            margin-top: 50px;
+        }
+        input[type="text"] {
+            padding: 10px;
+            width: 300px;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        table {
+            margin: 20px auto;
+            border-collapse: collapse;
+            width: 60%;
+        }
+        th, td {
+            padding: 10px;
+            border: 1px solid #ccc;
+        }
+        th {
+            background-color: #007BFF;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Makale Durumu Sorgula</h2>
+
+<form method="POST">
+    {% csrf_token %}
+    <input type="text" name="tracking_number" placeholder="Takip numaranızı girin" required value="{{ query|default_if_none:'' }}">
+    <button type="submit">Sorgula</button>
+</form>
+
+{% if logs %}
+    <table>
+        <tr>
+            <th>Takip Numarası</th>
+            <th>Durum</th>
+        </tr>
+        {% for log in logs %}
+            <tr>
+                <td>{{ log.tracking_number }}</td>
+                <td>{{ log.timestamp|date:"d-m-Y H:i" }} - {{ log.status }}</td>
+            </tr>
+        {% endfor %}
+    </table>
+
+    {% for r in reviews %}
+        {% if r.article.tracking_number == logs.0.tracking_number and r.reviewer_comment %}
+            <div style="margin-top: 20px; background-color: #f9f9f9; padding: 15px; border-radius: 8px; border: 1px solid #ccc;">
+                <h3>Hakem Yorumu</h3>
+                <p><strong>{{ r.reviewer_name }}:</strong> {{ r.reviewer_comment }}</p>
+            </div>
+        {% endif %}
+    {% endfor %}
+
+{% else %}
+    {% if query %}
+        <p style="color: red;">Bu takip numarasına ait kayıt bulunamadı.</p>
+    {% endif %}
+{% endif %}
+
+
+
+<div style="margin-top:50px;">
+    <h2>Mesaj Gönder</h2>
+    <form method="POST">
+        {% csrf_token %}
+        <textarea name="mesaj" rows="3" cols="50" placeholder="Mesajınızı yazın..." required></textarea><br>
+        <button type="submit" name="mesaj_gonder">Gönder</button>
+    </form>
+</div>
+
+{% if mesajlar %}
+    <div style="margin-top:30px;">
+        <h3>Mesajlar</h3>
+        <ul style="list-style: none;">
+            {% for mesaj in mesajlar %}
+            {% if "yazar -" in mesaj.icerik %}
+            <li style="color:blue;">{{ mesaj.zaman|date:"d-m-Y H:i" }} - {{ mesaj.icerik }}</li>
+        {% elif "editör -" in mesaj.icerik %}
+            <li style="color:green;">{{ mesaj.zaman|date:"d-m-Y H:i" }} - {{ mesaj.icerik }}</li>
+        {% else %}
+            <li>{{ mesaj.zaman|date:"d-m-Y H:i" }} - {{ mesaj.icerik }}</li>
+        {% endif %}
+        
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}
+
+
+
+
+<div class="header">
+    <a href="/editor/">Editör Sayfası</a>
+    <a href="/hakem/">Hakem Sayfası</a>
+</div>
+
+<style>
+    .header {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+    }
+    .header a {
+        text-decoration: none;
+        padding: 10px 15px;
+        margin: 5px;
+        color: white;
+        background-color: #007BFF;
+        border-radius: 5px;
+    }
+    .header a:hover {
+        background-color: #0056b3;
+    }
+</style>
+
+
+
+
+
+<div class="bottom-center">
+    <a href="/"><button class="home-button">⬅ Ana Sayfa</button></a>
+</div>
+
+<style>
+.bottom-center {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 999;
+}
+.home-button {
+    padding: 10px 20px;
+    background-color: #28a745;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+}
+.home-button:hover {
+    background-color: #218838;
+}
+</style>
+
+
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Makale Yönetim Sistemi</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 100px;
+            background-color: #f4f4f4;
+        }
+        h1 {
+            color: #333;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0px 0px 10px gray;
+            display: inline-block;
+        }
+        button {
+            display: block;
+            width: 200px;
+            padding: 10px;
+            margin: 10px auto;
+            font-size: 18px;
+            border: none;
+            background-color: #007BFF;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Makale Yönetim Sistemi</h1>
+        <button onclick="window.location.href='/upload/'">Makale Yükle</button>
+        <a href="{% url 'makale_sorgula' %}" style="text-decoration: none;">
+            <button class="button">Makale Durumu Sorgula</button>
+        </a>        
+    </div>
+
+
+
+    <div class="header">
+        <a href="/editor/">Editör Sayfası</a>
+        <a href="/hakem/">Hakem Sayfası</a>
+    </div>
+    
+    <style>
+        .header {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+        .header a {
+            text-decoration: none;
+            padding: 10px 15px;
+            margin: 5px;
+            color: white;
+            background-color: #007BFF;
+            border-radius: 5px;
+        }
+        .header a:hover {
+            background-color: #0056b3;
+        }
+    </style>
+    
+
+
+
+    
+</body>
+</html>
